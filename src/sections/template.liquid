@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Two Twenty Seven </title>
+    </head>
+
+    <body class="py-10 px-5">
+
+        <!-- Main Content  -->
+        <main class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+            {% for product in collection.products %}
+                
+                <section class="product sm:max-w-[306px] w-full border border-[#F5F5F5] rounded-lg transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 flex flex-col h-full" data-product-card>
+
+                    <!-- Image Container -->
+                    <div class="relative image-slider">
+
+                        <!-- Images -->
+                        <div class="overflow-hidden rounded-lg" data-carousel>
+                            <div class="flex transition-transform duration-300 ease-out" data-carousel-track style="transform: translateX(0%)">
+                                {% for img in product.images %}
+                                    <div class="w-full flex-none">
+                                        <img src="{{ img | img_url }}" alt="{{ product.title }}" class="w-full aspect-square object-cover block" loading="lazy"/>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if product.images.size > 1 %}
+                            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-2" data-carousel-dots>
+                                {% for img in product.images %}
+                                    <button type="button" class="h-2 rounded-full" aria-label="Go to image {{ forloop.index }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" data-carousel-dot data-index="{{ forloop.index0 }}" ></button>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Tags -->
+                        {% if product.tags and product.tags.size > 0 %}
+                            <div class="absolute top-2 left-2 flex flex-wrap gap-2">
+                                {% for tag in product.tags %}
+                                    <span class="inline-flex items-center px-3 py-1 text-xs text-white bg-black rounded-full">
+                                        {{ tag | capitalize }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Product details -->
+                    <div class="details p-4 flex flex-col flex-1">
+
+                        <!-- Title -->
+                        <h1 class="title font-bold text-base">{{ product.title }}</h1>
+
+                        <!-- Snippet -->
+                        {% for meta in product.metafields %}
+                            {% if meta.key == 'product_excerpt' %}
+                                <p class="desc text-sm mt-1">{{ meta.value }}</p>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Price -->
+                        <div class="price mt-2">
+                            <div class="price text-xl">
+                                {{ product.price | money }}
+                            </div>
+
+                            {% if product.compare_at_price %}
+                                <div class="discount mt-2">
+                                    <span class="inline-flex items-center px-3 py-2 text-xs text-black bg-[#fde5e5] border border-[#eb0001] rounded-full line-through">
+                                        Was {{ product.compare_at_price | money  }}
+                                    </span>
+                                    <span class="inline-flex items-center px-3 py-2 text-xs text-black bg-[#d9e7da] border border-[#00920c] rounded-full">
+                                        {% assign saving = product.compare_at_price | minus: product.price %}
+                                        Save {{ saving | money  }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Nutrition List -->
+                        {% assign nutrition_line = '' %}
+
+                        {% for nutrition in product.metafields %}
+                            {% assign label = '' %}
+
+                            {% case nutrition.key %}
+                                {% when 'protein_per_serving' %}
+                                {% assign label = nutrition.value | append: ' Protein' %}
+
+                                {% when 'low_calories' %}
+                                {% if nutrition.value %}
+                                    {% assign label = 'Low Calories' %}
+                                {% endif %}
+
+                                {% when 'low_sugar' %}
+                                {% if nutrition.value %}
+                                    {% assign label = 'Low Sugar' %}
+                                {% endif %}
+                            {% endcase %}
+
+                            {% if label != '' %}
+                                {% if nutrition_line == '' %}
+                                    {% assign nutrition_line = label %}
+                                {% else %}
+                                    {% assign nutrition_line = nutrition_line | append: ' • ' | append: label %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="text-sm mt-3">
+                            {{ nutrition_line }}
+                        </div>
+
+
+                        <!-- Buttons -->
+                        <div class="button-container mt-auto pt-4 flex items-center gap-3">
+
+                            <!-- Quantity -->
+                            <div class="inline-flex items-center border border-[#09121F] rounded-md overflow-hidden">
+                                <button type="button" class="px-2 py-3 text-2xl leading-none cursor-pointer select-none" aria-label="Decrease quantity" data-qty-decrease>−</button>
+
+                                <input type="number" min="1" value="1" class="w-10 text-center text-2lg py-3 outline-none" aria-label="Quantity" data-qty-input />
+
+                                <button type="button" class="px-2 py-3 text-2xl leading-none cursor-pointer select-none" aria-label="Increase quantity" data-qty-increase >+</button>
+                            </div>
+
+                            <!-- Add to cart -->
+                            <div class="buy-row flex-1 ">
+                                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" >
+                                <button class="bg-[#09121F] w-full text-white px-6 py-3 rounded-md hover:bg-[#ada8a8] transition-colors cursor-pointer" type="submit" aria-label="Add to cart">Add to Cart</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+        </main>
+
+    </body>
+
+</html>
+
+
+
